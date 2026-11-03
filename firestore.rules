@@ -1,0 +1,81 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Admin authorization check: Google Auth verified email binnguyenanh12@gmail.com
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'binnguyenanh12@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isValidSubmission(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.certificateCode is string && data.certificateCode.size() <= 128
+        && data.candidate is map
+        && data.candidate.fullName is string && data.candidate.fullName.size() <= 200
+        && data.candidate.position is string && data.candidate.position.size() <= 200
+        && data.score is number && data.score >= 0 && data.score <= 10
+        && data.totalQuestions is number && data.totalQuestions > 0
+        && data.submittedAt is string && data.submittedAt.size() <= 100;
+    }
+
+    function isValidActiveSession(data) {
+      return data.id is string && data.id.size() <= 128
+        && data.candidate is map
+        && data.candidate.fullName is string && data.candidate.fullName.size() <= 200
+        && data.startTime is number;
+    }
+
+    // Submissions collection:
+    // - Candidates can only get specific submission by fixed ID, NO listing allowed
+    // - Only admin can list, update, or delete submissions
+    // - Candidate can only create ONCE (overwrite is strictly forbidden via !exists)
+    match /submissions/{submissionId} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create: if isValidId(submissionId)
+        && !exists(/databases/$(database)/documents/submissions/$(submissionId))
+        && incoming().id == submissionId
+        && isValidSubmission(incoming());
+      allow update, delete: if isAdmin();
+    }
+
+    // Certificates mapping for direct get lookup by certificate code without list permissions
+    match /certificates/{certCode} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create: if isValidId(certCode)
+        && !exists(/databases/$(database)/documents/certificates/$(certCode))
+        && incoming().submissionId is string
+        && isValidId(incoming().submissionId);
+      allow update, delete: if isAdmin();
+    }
+
+    // Active Sessions collection for cross-device exam continuation:
+    // - Candidates can get by their fixed ID, NO listing allowed
+    // - Only admin can list or delete active sessions
+    match /activeSessions/{sessionId} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create, update: if isValidId(sessionId)
+        && incoming().id == sessionId
+        && isValidActiveSession(incoming());
+      allow delete: if isAdmin();
+    }
+  }
+}

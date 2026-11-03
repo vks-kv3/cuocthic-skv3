@@ -1,0 +1,66 @@
+{
+  "entities": {
+    "ExamSubmission": {
+      "title": "Exam Submission",
+      "description": "Completed candidate exam submission with fixed candidate ID, score, answers and certificate",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "certificateCode": { "type": "string" },
+        "candidate": { "type": "object" },
+        "startTime": { "type": "number" },
+        "endTime": { "type": "number" },
+        "timeSpentSeconds": { "type": "number" },
+        "answers": { "type": "object" },
+        "flagged": { "type": "array" },
+        "score": { "type": "number" },
+        "correctCount": { "type": "number" },
+        "totalQuestions": { "type": "number" },
+        "submittedAt": { "type": "string" },
+        "phoneRecipient": { "type": "string" }
+      },
+      "required": ["id", "certificateCode", "candidate", "score", "totalQuestions", "submittedAt"]
+    },
+    "CertificateMapping": {
+      "title": "Certificate Mapping",
+      "description": "Mapping from certificateCode to submission document ID for direct lookup",
+      "type": "object",
+      "properties": {
+        "submissionId": { "type": "string" },
+        "createdAt": { "type": "number" }
+      },
+      "required": ["submissionId"]
+    },
+    "ActiveExamSession": {
+      "title": "Active Exam Session",
+      "description": "In-progress candidate exam session synchronized across devices with fixed candidate ID",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "certificateCode": { "type": "string" },
+        "candidate": { "type": "object" },
+        "startTime": { "type": "number" },
+        "timeSpentSeconds": { "type": "number" },
+        "answers": { "type": "object" },
+        "flagged": { "type": "array" },
+        "totalQuestions": { "type": "number" },
+        "lastUpdated": { "type": "number" }
+      },
+      "required": ["id", "candidate", "startTime"]
+    }
+  },
+  "firestore": {
+    "/submissions/{submissionId}": {
+      "schema": "ExamSubmission",
+      "description": "Stores completed exam results for candidates and organizer (list restricted to admin)"
+    },
+    "/certificates/{certCode}": {
+      "schema": "CertificateMapping",
+      "description": "Stores certificateCode to submissionId mapping for direct get lookup without listing"
+    },
+    "/activeSessions/{sessionId}": {
+      "schema": "ActiveExamSession",
+      "description": "Stores current in-progress test sessions for cross-device continuation (list restricted to admin)"
+    }
+  }
+}
