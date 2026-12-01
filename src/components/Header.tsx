@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ShieldCheck, Lock, LogOut, Cloud, RefreshCw } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { ShieldCheck, Lock, LogOut, Cloud, RefreshCw, Maximize2, Minimize2 } from 'lucide-react';
 
 interface HeaderProps {
   isAdminLoggedIn: boolean;
@@ -17,6 +17,25 @@ export const Header: React.FC<HeaderProps> = ({
   onRefresh,
 }) => {
   const [spinning, setSpinning] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(() => typeof document !== 'undefined' && !!document.fullscreenElement);
+
+  useEffect(() => {
+    const onChange = () => setIsFullscreen(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', onChange);
+    return () => document.removeEventListener('fullscreenchange', onChange);
+  }, []);
+
+  const toggleFullscreen = async () => {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else {
+        await document.documentElement.requestFullscreen();
+      }
+    } catch {
+      /* Trình duyệt không hỗ trợ hoặc bị chặn */
+    }
+  };
 
   const handleRefreshClick = async () => {
     if (onRefresh && !spinning) {
@@ -30,7 +49,7 @@ export const Header: React.FC<HeaderProps> = ({
     <header className="bg-white border-b border-blue-100 shadow-xs sticky top-0 z-40">
       {/* Top Bright Cyan/Blue Ribbon */}
       <div className="bg-gradient-to-r from-blue-700 via-sky-600 to-cyan-600 px-4 py-1.5 text-white text-xs">
-        <div className="max-w-6xl mx-auto flex items-center justify-between gap-2">
+        <div className="w-full px-0 sm:px-2 lg:px-6 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 font-medium tracking-wide">
             <span className="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
             <span>HỆ THỐNG THI TRẮC NGHIỆM TRỰC TUYẾN &bull; VIỆN KIỂM SÁT NHÂN DÂN KHU VỰC 3 - QUẢNG TRỊ</span>
@@ -42,7 +61,7 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* Main Header Content */}
-      <div className="max-w-6xl mx-auto px-4 py-3 sm:px-6">
+      <div className="w-full px-4 sm:px-6 lg:px-10 py-3">
         <div className="flex items-center justify-between gap-4">
           {/* Logo & Title */}
           <div className="flex items-center gap-3.5">
@@ -80,6 +99,20 @@ export const Header: React.FC<HeaderProps> = ({
                 <span className="hidden md:inline">Đồng bộ</span>
               </button>
             )}
+
+            {/* Fullscreen Toggle */}
+            <button
+              onClick={toggleFullscreen}
+              title={isFullscreen ? 'Thoát toàn màn hình' : 'Xem toàn màn hình'}
+              className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-blue-700 border border-slate-200 transition cursor-pointer text-xs font-semibold flex items-center gap-1 shadow-xs active:scale-95"
+            >
+              {isFullscreen ? (
+                <Minimize2 className="w-3.5 h-3.5 text-blue-600" />
+              ) : (
+                <Maximize2 className="w-3.5 h-3.5 text-blue-600" />
+              )}
+              <span className="hidden md:inline">{isFullscreen ? 'Thu nhỏ' : 'Toàn màn hình'}</span>
+            </button>
 
             {/* Organizer Lock Toggle */}
             <button

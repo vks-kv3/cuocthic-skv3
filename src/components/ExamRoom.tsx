@@ -182,7 +182,7 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
   const isUrgent = timeLeftSeconds <= 300;
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-6">
+    <div className="w-full px-4 sm:px-6 lg:px-10 py-6">
       {/* Top Status Bar (Bright White-Blue) */}
       <div className="bg-white border border-blue-100 rounded-3xl p-4 sm:p-5 shadow-lg shadow-blue-500/5 mb-6 flex flex-col md:flex-row items-center justify-between gap-4">
         {/* Candidate Info Badge */}

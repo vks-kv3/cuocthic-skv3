@@ -44,7 +44,7 @@ export const ExamResult: React.FC<ExamResultProps> = ({
   };
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-8">
+    <div className="w-full px-4 sm:px-6 lg:px-10 py-8">
       {/* Back to Home / Lookup Bar */}
       {onBackToHome && (
         <div className="mb-4">

@@ -176,7 +176,7 @@ export const ExamRegistration: React.FC<ExamRegistrationProps> = ({
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
+    <div className="w-full px-4 sm:px-6 lg:px-10 py-8">
       {/* Hero Card */}
       <div className="bg-gradient-to-br from-blue-600 via-sky-600 to-cyan-500 rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-blue-500/15 mb-6 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 rounded-full blur-2xl pointer-events-none" />

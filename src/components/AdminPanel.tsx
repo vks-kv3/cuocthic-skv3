@@ -288,7 +288,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   }
 
   return (
-    <div className="max-w-6xl mx-auto px-4 py-6">
+    <div className="w-full px-4 sm:px-6 lg:px-10 py-6">
       {/* Top Banner with Admin Identity & Real-time Database Status */}
       <div className="bg-white border border-blue-100 rounded-3xl p-5 shadow-xl shadow-slate-200/50 mb-6 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-3.5 w-full sm:w-auto">

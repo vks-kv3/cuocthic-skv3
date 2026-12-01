@@ -153,7 +153,7 @@ export default function App() {
 
       {/* Clean Light Footer */}
       <footer className="bg-white border-t border-slate-200/80 py-5 text-center text-xs text-slate-500">
-        <div className="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2.5">
+        <div className="w-full px-4 sm:px-6 lg:px-10 flex flex-col sm:flex-row items-center justify-between gap-2.5">
           <div className="text-slate-600">
             &copy; 2026 <strong className="text-slate-800">Viện kiểm sát nhân dân khu vực 3 - Quảng Trị</strong>
           </div>
